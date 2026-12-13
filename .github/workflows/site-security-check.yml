@@ -204,7 +204,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f robots.txt
-          test -f sitemap.xml
+          test ! -e sitemap.xml
           test -f SECURITY.md
           test -f .well-known/security.txt
           test -f .nojekyll
@@ -279,7 +279,7 @@ jobs:
       - name: Verify local site references and metadata
         run: |
           python3 scripts/site_sanity.py
-          python3 scripts/sitemap_sanity.py
+          python3 scripts/robots_sanity.py
 
       - name: Verify HTTPS-only production references
         shell: bash

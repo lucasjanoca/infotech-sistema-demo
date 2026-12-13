@@ -105,7 +105,7 @@ demo_storage_markers = {
 # supply-chain, o frontend só pode carregar o bundle externo explicitamente aprovado.
 # Atualizações do SDK devem alterar esta allowlist em uma mudança revisada e consciente.
 approved_external_scripts = {
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js',
 }
 
 for page in sorted(ROOT.glob('*.html')):
@@ -282,14 +282,11 @@ def validate_manifest(manifest_path: Path) -> None:
 for manifest_name in ('manifest.webmanifest', 'admin-manifest.webmanifest'):
     validate_manifest(ROOT / manifest_name)
 
-try:
-    ET.parse(ROOT / 'sitemap.xml')
-except Exception as exc:
-    fail(f'sitemap.xml inválido: {exc}')
-
-robots = (ROOT / 'robots.txt').read_text(encoding='utf-8', errors='replace')
-if 'Sitemap: https://infotech-io.com.br/sitemap.xml' not in robots:
-    fail('robots.txt não aponta para o sitemap oficial')
+if (ROOT / 'sitemap.xml').exists():
+    fail('A demonstração isolada não deve publicar sitemap.xml')
+robots = (ROOT / 'robots.txt').read_text(encoding='utf-8', errors='strict')
+if [line.strip() for line in robots.splitlines() if line.strip()] != ['User-agent: *', 'Disallow: /']:
+    fail('A demonstração deve bloquear rastreamento globalmente, sem anunciar sitemap')
 
 if errors:
     for error in errors:

@@ -32,7 +32,7 @@ jobs:
           ROOT = Path('.')
           failures = []
           APPROVED_EXTERNAL_SCRIPTS = {
-              'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3',
+              'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js',
           }
 
           class ScriptParser(HTMLParser):
@@ -63,6 +63,8 @@ jobs:
                               failures.append(
                                   f'{self.source}: script externo não aprovado ou sem versão fixada -> {raw}'
                               )
+                          elif dict(attrs).get('integrity') != 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV' or dict(attrs).get('crossorigin') != 'anonymous':
+                              failures.append(f'{self.source}: script externo sem integridade aprovada')
                           continue
 
                       path = unquote(parsed.path or '').lower()

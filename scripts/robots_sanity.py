@@ -42,11 +42,12 @@ sitemaps = [
     for line in lines
     if line.lower().startswith('sitemap:')
 ]
-if sitemaps != [OFFICIAL_SITEMAP]:
-    errors.append(
-        'robots.txt deve declarar exatamente uma vez o sitemap oficial '
-        f'({OFFICIAL_SITEMAP})'
-    )
+if sitemaps:
+    errors.append('A demonstração isolada não deve anunciar sitemap.')
+if lines != ['User-agent: *', 'Disallow: /']:
+    errors.append('A demonstração deve manter o bloqueio global de rastreamento sem exceções.')
+if (ROOT / 'sitemap.xml').exists():
+    errors.append('A demonstração isolada não deve publicar sitemap.xml.')
 
 rules = []
 active_agents = []
